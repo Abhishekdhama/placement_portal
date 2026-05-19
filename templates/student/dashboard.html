@@ -1,0 +1,227 @@
+{#STUDENT DASHBOARD#}
+
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard - HireHive{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    {# Welcome Header #}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>🎓 Welcome, {{ student.name }}</h2>
+            <p class="text-muted mb-0">{{ student.user.email }} | {{ student.roll_number }}</p>
+        </div>
+        <div>
+            <a href="{{ url_for('student_profile') }}" class="btn btn-outline-primary">
+                ✏️ Edit Profile
+            </a>
+        </div>
+    </div>
+
+    {# Statistics Cards #}
+
+    <div class="row g-4 mb-4">
+        <!-- Stats Cards -->
+        <div class="col-md-3">
+            <div class="dashboard-stat">
+                <h3>{{ stats.total_drives }}</h3>
+                <p>Available Drives</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-stat">
+                <h3>{{ stats.my_applications }}</h3>
+                <p>My Applications</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-stat">
+                <h3>{{ stats.shortlisted }}</h3>
+                <p>Shortlisted</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-stat">
+                <h3>{{ stats.selected }}</h3>
+                <p>Selected</p>
+            </div>
+        </div>
+    </div>
+
+    {# Available Placement Drives #}
+
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Available Placement Drives</h5>
+            <a href="{{ url_for('student_all_drives') }}" class="btn btn-sm btn-light">View All →</a>
+        </div>
+        <div class="card-body">
+            {% if available_drives %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Company</th>
+                            <th>Job Title</th>
+                            <th>Package</th>
+                            <th>Location</th>
+                            <th>Deadline</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for drive in available_drives[:5] %}
+                        <tr>
+                            <td><strong>{{ drive.company.name }}</strong></td>
+                            <td>{{ drive.job_title }}</td>
+                            <td>{{ drive.salary_package or '-' }}</td>
+                            <td>{{ drive.location or '-' }}</td>
+                            <td>{{ drive.application_deadline.strftime('%d %b %Y') if drive.application_deadline else
+                                '-' }}</td>
+                            <td>
+                                {% if drive.id in applied_drive_ids %}
+                                <span class="badge bg-success">Applied</span>
+                                {% else %}
+                                <a href="{{ url_for('student_view_drive', drive_id=drive.id) }}"
+                                    class="btn btn-sm btn-primary">View & Apply</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted mb-0">No placement drives available at the moment.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    {# My Applications #}
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">📝 My Applications</h5>
+            <a href="{{ url_for('student_my_applications') }}" class="btn btn-sm btn-light">View All →</a>
+        </div>
+        <div class="card-body">
+            {% if my_applications %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Company</th>
+                            <th>Job Title</th>
+                            <th>Applied On</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in my_applications[:5] %}
+                        <tr>
+                            <td><strong>{{ app.placement_drive.company.name }}</strong></td>
+                            <td>{{ app.placement_drive.job_title }}</td>
+                            <td>{{ app.applied_at.strftime('%d %b %Y') }}</td>
+                            <td>
+                                {% if app.status == 'applied' %}
+                                <span class="badge bg-primary">Applied</span>
+                                {% elif app.status == 'shortlisted' %}
+                                <span class="badge bg-info">Shortlisted</span>
+                                {% elif app.status == 'selected' %}
+                                <span class="badge bg-success">Selected</span>
+                                {% else %}
+                                <span class="badge bg-danger">Rejected</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted mb-0">You haven't applied to any drives yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Chart Row -->
+    <div class="row g-4 mb-4 justify-content-center">
+        <div class="col-md-8">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">📊 My Application Status</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="myApplicationsChart" style="max-height: 280px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        // Premium defaults
+        Chart.defaults.font.family = "'Segoe UI', 'Helvetica Neue', 'Arial', sans-serif";
+        Chart.defaults.color = '#64748b';
+
+        // My Application Status (Polar Area - Premium)
+        fetch('{{ url_for("student_chart_my_applications") }}')
+            .then(response => response.json())
+            .then(data => {
+                const ctx = document.getElementById('myApplicationsChart');
+                if (!ctx) return;
+
+                if (data.values.length === 0) {
+                    ctx.parentElement.innerHTML = '<p class="text-center text-muted my-5">No applications yet</p>';
+                    return;
+                }
+
+                // Semi-transparent fills with solid borders
+                const colorMap = {
+                    'Applied': { bg: 'rgba(100, 116, 139, 0.6)', border: '#64748b' },
+                    'Shortlisted': { bg: 'rgba(245, 158, 11, 0.6)', border: '#f59e0b' },
+                    'Selected': { bg: 'rgba(16, 185, 129, 0.6)', border: '#10b981' },
+                    'Rejected': { bg: 'rgba(239, 68, 68, 0.6)', border: '#ef4444' }
+                };
+
+                const bgColors = data.labels.map(l => (colorMap[l] || colorMap['Applied']).bg);
+                const borderColors = data.labels.map(l => (colorMap[l] || colorMap['Applied']).border);
+
+                new Chart(ctx, {
+                    type: 'polarArea',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            data: data.values,
+                            backgroundColor: bgColors,
+                            borderColor: borderColors,
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                ticks: { backdropColor: 'transparent', stepSize: 1 },
+                                grid: { color: '#e2e8f0' }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: { padding: 20, usePointStyle: true }
+                            }
+                        },
+                        animation: { animateRotate: true, animateScale: true }
+                    }
+                });
+            });
+    });
+</script>
+{% endblock %}

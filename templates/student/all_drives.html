@@ -1,0 +1,84 @@
+{# ALL AVAILABLE DRIVES PAGE #}
+
+{% extends 'base.html' %}
+
+{% block title %}Available Drives - Student{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>🚀 Available Placement Drives</h2>
+        <a href="{{ url_for('student_dashboard') }}" class="btn btn-outline-secondary">← Dashboard</a>
+    </div>
+
+    {# Search and Filter #}
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('student_all_drives') }}" class="row g-3">
+                <div class="col-md-5">
+                    <input type="text" class="form-control" name="search"
+                        placeholder="Search by company or job title..." value="{{ search_query or '' }}">
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">Search</button>
+                </div>
+                <div class="col-md-2">
+                    <a href="{{ url_for('student_all_drives') }}" class="btn btn-outline-secondary w-100">Clear</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {# Drives List #}
+
+    {% if drives %}
+    <div class="row g-4">
+        {% for drive in drives %}
+        <div class="col-md-6">
+            <div class="card h-100 feature-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h5 class="card-title mb-1">{{ drive.job_title }}</h5>
+                            <p class="text-muted mb-0">🏢 {{ drive.company.name }}</p>
+                        </div>
+                        {% if drive.id in applied_drive_ids %}
+                        <span class="badge bg-success">Applied</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        {% if drive.salary_package %}
+                        <p class="mb-1"><strong>Package:</strong> {{ drive.salary_package }}</p>
+                        {% endif %}
+                        {% if drive.location %}
+                        <p class="mb-1"><strong>📍 Location:</strong> {{ drive.location }}</p>
+                        {% endif %}
+                        {% if drive.min_cgpa %}
+                        <p class="mb-1"><strong>📊 Min CGPA:</strong> {{ drive.min_cgpa }}</p>
+                        {% endif %}
+                        {% if drive.application_deadline %}
+                        <p class="mb-1"><strong>⏰ Deadline:</strong> {{ drive.application_deadline.strftime('%d %b %Y')
+                            }}</p>
+                        {% endif %}
+                    </div>
+
+                    <a href="{{ url_for('student_view_drive', drive_id=drive.id) }}" class="btn btn-primary w-100">
+                        View Details & Apply
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <p class="text-muted mb-0">No placement drives found.</p>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

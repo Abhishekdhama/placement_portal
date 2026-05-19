@@ -1,0 +1,129 @@
+{# VIEW SINGLE DRIVE WITH APPLY BUTTON #}
+
+{% extends 'base.html' %}
+
+{% block title %}{{ drive.job_title }} - Student{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>{{ drive.job_title }}</h2>
+        <a href="{{ url_for('student_all_drives') }}" class="btn btn-outline-secondary">← Back to Drives</a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">🏢 {{ drive.company.name }}</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <tr>
+                            <th width="30%">Job Title</th>
+                            <td>{{ drive.job_title }}</td>
+                        </tr>
+                        <tr>
+                            <th>Description</th>
+                            <td>{{ drive.job_description or '-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Salary Package</th>
+                            <td>{{ drive.salary_package or '-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Location</th>
+                            <td>{{ drive.location or '-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Required Skills</th>
+                            <td>{{ drive.required_skills or '-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Eligibility Criteria</th>
+                            <td>{{ drive.eligibility_criteria or '-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Minimum CGPA</th>
+                            <td>{{ drive.min_cgpa or '-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Application Deadline</th>
+                            <td>
+                                {% if drive.application_deadline %}
+                                <strong>{{ drive.application_deadline.strftime('%d %B %Y') }}</strong>
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Apply Now</h5>
+                </div>
+                <div class="card-body">
+                    {% if already_applied %}
+                    <div class="alert alert-success">
+                        <strong>✅ Already Applied!</strong>
+                        <p class="mb-0 mt-2">You have already applied for this drive.</p>
+                    </div>
+                    <a href="{{ url_for('student_my_applications') }}" class="btn btn-outline-primary w-100">
+                        View My Applications
+                    </a>
+                    {% elif deadline_passed %}
+                    <div class="alert alert-danger">
+                        <strong>⏰ Deadline Passed!</strong>
+                        <p class="mb-0 mt-2">Applications are no longer being accepted.</p>
+                    </div>
+                    {% elif not student.resume_path %}
+                    <div class="alert alert-warning">
+                        <strong>⚠️ Resume Required!</strong>
+                        <p class="mb-0 mt-2">Please upload your resume before applying.</p>
+                    </div>
+                    <a href="{{ url_for('student_profile') }}" class="btn btn-warning w-100">
+                        Upload Resume
+                    </a>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <p class="mb-0">Click below to apply for this placement drive.</p>
+                    </div>
+                    <form method="POST" action="{{ url_for('student_apply', drive_id=drive.id) }}">
+                        <button type="submit" class="btn btn-primary w-100 btn-lg">
+                            Apply Now
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if student.resume_path %}
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">Your Profile</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Name:</strong> {{ student.name }}</p>
+                    <p><strong>Roll No:</strong> {{ student.roll_number }}</p>
+                    <p><strong>Branch:</strong> {{ student.branch or '-' }}</p>
+                    <p><strong>CGPA:</strong> {{ student.cgpa or '-' }}</p>
+                    <p><strong>Resume:</strong>
+                        <a href="{{ url_for('download_resume', filename=student.resume_path) }}"
+                            class="btn btn-sm btn-outline-primary" target="_blank">
+                            📄 View
+                        </a>
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}
