@@ -1,0 +1,163 @@
+/* HireHive Brand Colors - UNIQUE */
+:root {
+    --hirehive-primary: #2563eb;      /* Professional Blue */
+    --hirehive-secondary: #7c3aed;    /* Purple accent */
+    --hirehive-success: #059669;      /* Emerald green */
+    --hirehive-warning: #f59e0b;      /* Amber */
+    --hirehive-danger: #dc2626;       /* Red */
+    --hirehive-dark: #1e293b;         /* Slate */
+    --hirehive-light: #f8fafc;        /* Off-white */
+}
+
+/* Base Styles */
+body {
+    background-color: #f3f4f6;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Custom Card Styling */
+.card, .hirehive-card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+    background-color: white;
+}
+
+.hirehive-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.15);
+}
+
+.card-header {
+    background-color: white;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 1.25rem 1.5rem;
+    border-radius: 12px 12px 0 0 !important;
+    font-weight: 600;
+}
+
+/* Custom Button Styles */
+.btn-primary, .btn-hirehive-primary {
+    background: linear-gradient(135deg, var(--hirehive-primary), var(--hirehive-secondary));
+    border: none;
+    color: white;
+    padding: 10px 24px;
+    border-radius: 8px;
+    transition: all 0.3s;
+}
+
+.btn-primary:hover, .btn-hirehive-primary:hover {
+    transform: scale(1.02);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    background: linear-gradient(135deg, var(--hirehive-secondary), var(--hirehive-primary));
+}
+
+/* Dashboard Stats Cards */
+.dashboard-stat {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    transition: transform 0.2s;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.dashboard-stat:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 15px rgba(0,0,0,0.2);
+}
+
+.dashboard-stat h3 {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 8px;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+}
+
+.dashboard-stat p {
+    font-size: 0.9rem;
+    opacity: 0.9;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0;
+}
+
+/* Navigation Bar */
+.navbar {
+    background: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.navbar-brand {
+    font-weight: 800;
+    color: var(--hirehive-primary) !important;
+    letter-spacing: -0.5px;
+}
+
+/* Tables */
+.table thead th {
+    background-color: #f8fafc;
+    color: #64748b;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+/* Badges */
+.badge {
+    padding: 0.5em 0.8em;
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+/* Loading Spinner */
+.hirehive-spinner {
+    border: 4px solid var(--hirehive-light);
+    border-top: 4px solid var(--hirehive-primary);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Error Page */
+.error-page {
+    min-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.error-page h1 {
+    font-size: 6rem;
+    font-weight: 800;
+    color: var(--hirehive-primary);
+    margin-bottom: 0;
+}
+
+/* Form Styles */
+.form-control {
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    border: 1px solid #e2e8f0;
+}
+
+.form-control:focus {
+    border-color: var(--hirehive-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
