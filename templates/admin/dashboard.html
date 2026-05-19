@@ -1,0 +1,346 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - HireHive{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    {# Dashboard Header #}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>🛡️ Admin Dashboard</h2>
+        <span class="badge bg-primary fs-6">Administrator</span>
+    </div>
+
+
+
+    <div class="row g-4 mb-4">
+
+        <!-- Stats Cards -->
+
+        <div class="col-md-3">
+            <div class="dashboard-stat">
+                <h3>{{ stats.total_companies }}</h3>
+                <p>Total Companies</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-stat">
+                <h3>{{ stats.total_students }}</h3>
+                <p>Total Students</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-stat">
+                <h3>{{ stats.total_drives }}</h3>
+                <p>Placement Drives</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-stat">
+                <h3>{{ stats.total_applications }}</h3>
+                <p>Total Applications</p>
+            </div>
+        </div>
+    </div>
+
+    {# Quick Action Buttons #}
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body d-flex flex-wrap gap-2">
+                    <a href="{{ url_for('admin_companies') }}" class="btn btn-primary">
+                        🏢 Manage Companies
+                    </a>
+                    <a href="{{ url_for('admin_students') }}" class="btn btn-success">
+                        🎓 Manage Students
+                    </a>
+                    <a href="{{ url_for('admin_drives') }}" class="btn btn-info">
+                        📋 Manage Drives
+                    </a>
+                    <a href="{{ url_for('admin_applications') }}" class="btn btn-warning">
+                        📝 View Applications
+                    </a>
+                    <a href="{{ url_for('admin_placement_reports') }}" class="btn btn-secondary">
+                        📊 Placement Reports
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 1 -->
+     
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">📊 Applications by Status</h5>
+                </div>
+                <div class="card-body d-flex justify-content-center align-items-center">
+                    <canvas id="applicationsStatusChart" style="max-height: 250px;"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">🎓 Placements by Branch</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="placementsBranchChart" style="max-height: 250px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 2 -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-12">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">📈 Application Trends (Last 6 Months)</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="applicationsTrendChart" style="max-height: 300px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Section of Pending Companies #}
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">🏢 Companies Pending Approval</h5>
+                    <span class="badge bg-warning">{{ pending_companies|length }}</span>
+                </div>
+                <div class="card-body">
+
+                    {% if pending_companies %}
+
+
+
+                    {% for company in pending_companies[:5] %}
+                    <div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded">
+                        <div>
+                            <strong>{{ company.name }}</strong>
+                            <br><small class="text-muted">{{ company.industry }}</small>
+                        </div>
+                        <div>
+
+
+
+                            <a href="{{ url_for('admin_approve_company', company_id=company.id) }}"
+                                class="btn btn-sm btn-success">Approve</a>
+                            <a href="{{ url_for('admin_reject_company', company_id=company.id) }}"
+                                class="btn btn-sm btn-danger">Reject</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% if pending_companies|length > 5 %}
+                    <a href="{{ url_for('admin_companies') }}" class="btn btn-link">View All →</a>
+                    {% endif %}
+                    {% else %}
+                    <p class="text-muted mb-0">No pending approvals</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {# Section of Pending Drives #}
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">📋 Drives Pending Approval</h5>
+                    <span class="badge bg-warning">{{ pending_drives|length }}</span>
+                </div>
+                <div class="card-body">
+                    {% if pending_drives %}
+                    {% for drive in pending_drives[:5] %}
+                    <div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded">
+                        <div>
+                            <strong>{{ drive.job_title }}</strong>
+                            <br><small class="text-muted">{{ drive.company.name }}</small>
+                        </div>
+                        <div>
+                            <a href="{{ url_for('admin_approve_drive', drive_id=drive.id) }}"
+                                class="btn btn-sm btn-success">Approve</a>
+                            <a href="{{ url_for('admin_reject_drive', drive_id=drive.id) }}"
+                                class="btn btn-sm btn-danger">Reject</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <p class="text-muted mb-0">No pending drives</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        // Common Options for Premium Look
+        Chart.defaults.font.family = "'Segoe UI', 'Helvetica Neue', 'Arial', sans-serif";
+        Chart.defaults.color = '#64748b';
+
+        // 1. Applications Status (Doughnut with Gradient)
+        fetch('{{ url_for("admin_chart_applications_status") }}')
+            .then(response => response.json())
+            .then(data => {
+                const ctx = document.getElementById('applicationsStatusChart');
+                if (!ctx) return; // Guard clause
+
+                if (data.values.length === 0) {
+                    ctx.parentElement.innerHTML = '<p class="text-center text-muted my-5">No applications yet</p>';
+                    return;
+                }
+
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            data: data.values,
+                            backgroundColor: [
+                                '#6366f1', // Indigo
+                                '#f59e0b', // Amber
+                                '#10b981', // Emerald
+                                '#ef4444'  // Red
+                            ],
+                            borderWidth: 0,
+                            hoverOffset: 15
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '70%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { padding: 20, usePointStyle: true }
+                            },
+                            title: {
+                                display: false
+                            }
+                        },
+                        animation: {
+                            animateScale: true,
+                            animateRotate: true
+                        }
+                    }
+                });
+            });
+
+        // 2. Monthly Trend (Line Chart with Gradient Fill)
+        fetch('{{ url_for("admin_chart_applications_monthly") }}')
+            .then(response => response.json())
+            .then(data => {
+                const ctx = document.getElementById('applicationsTrendChart').getContext('2d');
+                if (!ctx) return;
+
+                // Create Gradient
+                const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+                gradient.addColorStop(0, 'rgba(99, 102, 241, 0.5)'); // Indigo transparent
+                gradient.addColorStop(1, 'rgba(99, 102, 241, 0.0)');
+
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            label: 'Applications',
+                            data: data.values,
+                            borderColor: '#6366f1',
+                            backgroundColor: gradient,
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4, // Smooth curves
+                            pointBackgroundColor: '#ffffff',
+                            pointBorderColor: '#6366f1',
+                            pointBorderWidth: 2,
+                            pointRadius: 6,
+                            pointHoverRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { borderDash: [5, 5], color: '#e2e8f0' },
+                                ticks: { precision: 0 }
+                            },
+                            x: {
+                                grid: { display: false }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        interaction: {
+                            intersect: false,
+                            mode: 'index'
+                        }
+                    }
+                });
+            });
+
+        // 3. Placements by Branch (Bar Chart with Rounded Corners)
+        fetch('{{ url_for("admin_chart_placements_branch") }}')
+            .then(response => response.json())
+            .then(data => {
+                const ctx = document.getElementById('placementsBranchChart');
+                if (!ctx) return;
+
+                if (data.values.length === 0) {
+                    ctx.parentElement.innerHTML = '<p class="text-center text-muted my-5">No placement data yet</p>';
+                    return;
+                }
+
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            label: 'Placed Students',
+                            data: data.values,
+                            backgroundColor: '#3b82f6',
+                            borderRadius: 6, // Rounded bars
+                            barPercentage: 0.6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { borderDash: [5, 5], color: '#e2e8f0' },
+                                ticks: { precision: 0 }
+                            },
+                            x: {
+                                grid: { display: false }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false }
+                        }
+                    }
+                });
+            });
+    });
+</script>
+{% endblock %}

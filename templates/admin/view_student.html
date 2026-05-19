@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ student.name }} - Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>🎓 {{ student.name }}</h2>
+        <a href="{{ url_for('admin_students') }}" class="btn btn-outline-secondary">← Back to Students</a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Student Information</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <tr>
+                            <th width="30%">Roll Number</th>
+                            <td>{{ student.roll_number }}</td>
+                        </tr>
+                        <tr>
+                            <th>Name</th>
+                            <td>{{ student.name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Email</th>
+                            <td>{{ student.user.email }}</td>
+                        </tr>
+                        <tr>
+                            <th>Phone</th>
+                            <td>{{ student.phone or '-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Branch</th>
+                            <td>{{ student.branch or '-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>CGPA</th>
+                            <td>{{ student.cgpa or '-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Year of Passing</th>
+                            <td>{{ student.year_of_passing or '-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Skills</th>
+                            <td>{{ student.skills or '-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Resume</th>
+                            <td>
+                                {% if student.resume_path %}
+                                <a href="{{ url_for('download_resume', filename=student.resume_path) }}"
+                                    class="btn btn-sm btn-outline-primary" target="_blank">
+                                    View Resume
+                                </a>
+                                {% else %}
+                                Not uploaded
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Status & Actions</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Account Status:</strong></p>
+                    {% if student.user.is_active %}
+                    <span class="badge bg-success fs-6">Active</span>
+                    {% else %}
+                    <span class="badge bg-danger fs-6">Blacklisted</span>
+                    {% endif %}
+
+                    <hr>
+
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('admin_toggle_student_status', student_id=student.id) }}"
+                            class="btn {{ 'btn-success' if not student.user.is_active else 'btn-warning' }}">
+                            {{ 'Activate' if not student.user.is_active else 'Blacklist' }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Applications</h5>
+                </div>
+                <div class="card-body">
+                    {% if student.applications %}
+                    <ul class="list-group">
+                        {% for app in student.applications %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ app.placement_drive.job_title }}
+                            <span class="badge bg-{{ 'success' if app.status == 'selected' else 'primary' }}">
+                                {{ app.status }}
+                            </span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="text-muted mb-0">No applications yet</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
