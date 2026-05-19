@@ -1,0 +1,94 @@
+{# COMPANY PROFILE PAGE #}
+
+{% extends 'base.html' %}
+
+{% block title %}Company Profile - HireHive{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>🏢 Company Profile</h2>
+        <a href="{{ url_for('company_dashboard') }}" class="btn btn-outline-secondary">← Back to Dashboard</a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Company Information</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <tr>
+                            <th width="30%">Company Name</th>
+                            <td>{{ company.name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Email</th>
+                            <td>{{ company.user.email }}</td>
+                        </tr>
+                        <tr>
+                            <th>Industry</th>
+                            <td>{{ company.industry or '-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Location</th>
+                            <td>{{ company.location or '-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Website</th>
+                            <td>
+                                {% if company.website %}
+                                <a href="{{ company.website }}" target="_blank">{{ company.website }}</a>
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>HR Contact Name</th>
+                            <td>{{ company.hr_name or '-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>HR Phone</th>
+                            <td>{{ company.hr_phone or '-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>HR Email</th>
+                            <td>{{ company.hr_email or '-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Approval Status</th>
+                            <td>
+                                {% if company.approval_status == 'approved' %}
+                                <span class="badge bg-success">Approved</span>
+                                {% elif company.approval_status == 'pending' %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                                {% else %}
+                                <span class="badge bg-danger">Rejected</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Account Status</th>
+                            <td>
+                                {% if company.is_active %}
+                                <span class="badge bg-success">Active</span>
+                                {% else %}
+                                <span class="badge bg-danger">Inactive</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div class="alert alert-info mt-4">
+                        <strong>Note:</strong> To update your profile information, please contact the administrator.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

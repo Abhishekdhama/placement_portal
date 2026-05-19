@@ -1,0 +1,119 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Post New Drive - Company{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>➕ Post New Placement Drive</h2>
+        <a href="{{ url_for('company_dashboard') }}" class="btn btn-outline-secondary">← Back to Dashboard</a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Drive Details</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('company_create_drive') }}">
+
+                        {# Job Title #}
+                        <div class="mb-3">
+                            <label for="job_title" class="form-label">Job Title *</label>
+                            <input type="text" class="form-control" id="job_title" name="job_title"
+                                placeholder="e.g., Software Engineer" required>
+                        </div>
+
+                        {# Description #}
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Job Description *</label>
+                            <textarea class="form-control" id="description" name="description" rows="4"
+                                placeholder="Describe the role and responsibilities" required></textarea>
+                        </div>
+
+                        <div class="row">
+                            {# Salary Package #}
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="salary_package" class="form-label">Salary Package</label>
+                                    <input type="text" class="form-control" id="salary_package" name="salary_package"
+                                        placeholder="e.g., 6-8 LPA">
+                                </div>
+                            </div>
+
+                            {# Location #}
+
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="location" class="form-label">Location</label>
+                                    <input type="text" class="form-control" id="location" name="location"
+                                        placeholder="e.g., Bangalore, Hybrid">
+                                </div>
+                            </div>
+                        </div>
+
+                        {# Required Skills #}
+
+                        <div class="mb-3">
+                            <label for="required_skills" class="form-label">Required Skills</label>
+                            <input type="text" class="form-control" id="required_skills" name="required_skills"
+                                placeholder="e.g., Python, Flask, MySQL">
+                        </div>
+
+                        {# Eligibility Criteria #}
+
+                        <div class="mb-3">
+                            <label for="eligibility_criteria" class="form-label">Eligibility Criteria</label>
+                            <textarea class="form-control" id="eligibility_criteria" name="eligibility_criteria"
+                                rows="3" placeholder="e.g., B.Tech in CS/IT, No active backlogs"></textarea>
+                        </div>
+
+                        <div class="row">
+
+                            {# Minimum CGPA #}
+
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="min_cgpa" class="form-label">Minimum CGPA</label>
+                                    <input type="number" class="form-control" id="min_cgpa" name="min_cgpa" step="0.01"
+                                        min="0" max="10" placeholder="e.g., 7.5">
+                                </div>
+                            </div>
+
+                            {# Application Deadline #}
+
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="application_deadline" class="form-label">Application Deadline *</label>
+                                    <input type="date" class="form-control" id="application_deadline"
+                                        name="application_deadline" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="alert alert-info">
+                            <strong>Note:</strong> Your drive will be sent for admin approval before it goes live.
+                        </div>
+
+                        {# Submit Button #}
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                Submit for Approval
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

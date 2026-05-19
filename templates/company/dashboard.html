@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+
+{% block title %}Company Dashboard - HireHive{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    {# Welcome Header #}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>🏢 {{ company.name }}</h2>
+            <p class="text-muted mb-0">{{ company.user.email }}</p>
+        </div>
+        <div>
+            <a href="{{ url_for('company_profile') }}" class="btn btn-outline-primary me-2">
+                ✏️ Edit Profile
+            </a>
+            <a href="{{ url_for('company_create_drive') }}" class="btn btn-primary">
+                ➕ Post New Drive
+            </a>
+        </div>
+    </div>
+
+    {# Statistics Cards #}
+
+    <div class="row g-4 mb-4">
+        <!-- Stats Cards -->
+        <div class="col-md-3">
+            <div class="dashboard-stat">
+                <h3>{{ stats.total_drives }}</h3>
+                <p>Total Drives</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-stat">
+                <h3>{{ stats.total_applications }}</h3>
+                <p>Total Applications</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-stat">
+                <h3>{{ stats.selected_students }}</h3>
+                <p>Students Selected</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-stat">
+                <h3>{{ stats.pending_drives }}</h3>
+                <p>Pending Approval</p>
+            </div>
+        </div>
+    </div>
+
+    {# Recent Drives #}
+
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">📋 Your Placement Drives</h5>
+            <a href="{{ url_for('company_drives') }}" class="btn btn-sm btn-light">View All →</a>
+        </div>
+        <div class="card-body">
+            {% if drives %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Job Title</th>
+                            <th>Package</th>
+                            <th>Deadline</th>
+                            <th>Applications</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for drive in drives[:5] %}
+                        <tr>
+                            <td><strong>{{ drive.job_title }}</strong></td>
+                            <td>{{ drive.salary_package or '-' }}</td>
+                            <td>{{ drive.application_deadline.strftime('%d %b %Y') if drive.application_deadline else
+                                '-' }}</td>
+                            <td>
+                                <span class="badge bg-primary">{{ drive.applications|length }}</span>
+                            </td>
+                            <td>
+                                {% if drive.status == 'approved' %}
+                                <span class="badge bg-success">Approved</span>
+                                {% elif drive.status == 'pending' %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Closed</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('company_view_drive', drive_id=drive.id) }}"
+                                    class="btn btn-sm btn-info">View</a>
+                                <a href="{{ url_for('company_edit_drive', drive_id=drive.id) }}"
+                                    class="btn btn-sm btn-warning">Edit</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <p class="text-muted mb-3">You haven't posted any placement drives yet.</p>
+                <a href="{{ url_for('company_create_drive') }}" class="btn btn-primary">
+                    Post Your First Drive
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">📊 Applications per Drive</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="driveApplicationsChart" style="max-height: 250px;"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">📉 Selection Funnel</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="selectionFunnelChart" style="max-height: 250px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        // Premium defaults
+
+        Chart.defaults.font.family = "'Segoe UI', 'Helvetica Neue', 'Arial', sans-serif";
+        Chart.defaults.color = '#64748b';
+
+        // 1. Applications per Drive 
+
+        fetch('{{ url_for("company_chart_drive_applications") }}')
+            .then(response => response.json())
+            .then(data => {
+                const ctx = document.getElementById('driveApplicationsChart');
+                if (!ctx) return;
+
+                if (data.values.length === 0) {
+                    ctx.parentElement.innerHTML = '<p class="text-center text-muted my-5">No drives posted yet</p>';
+                    return;
+                }
+
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            data: data.values,
+                            backgroundColor: [
+                                '#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444',
+                                '#06b6d4', '#ec4899', '#6366f1', '#14b8a6', '#f97316'
+                            ],
+                            borderWidth: 0,
+                            hoverOffset: 15
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '65%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { padding: 20, usePointStyle: true }
+                            }
+                        },
+                        animation: { animateScale: true }
+                    }
+                });
+            });
+
+        // 2. Selection Funnel (Horizontal Bar - Gradient Fills)
+
+        fetch('{{ url_for("company_chart_selection_funnel") }}')
+            .then(response => response.json())
+            .then(data => {
+                const canvas = document.getElementById('selectionFunnelChart');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+
+                const total = data.values.reduce((a, b) => a + b, 0);
+                if (total === 0) {
+                    canvas.parentElement.innerHTML = '<p class="text-center text-muted my-5">No applications yet</p>';
+                    return;
+                }
+
+                // Create horizontal gradients per status
+                
+                const gradientMap = {
+                    'Applied': ['#94a3b8', '#64748b'],
+                    'Shortlisted': ['#fcd34d', '#f59e0b'],
+                    'Selected': ['#34d399', '#10b981'],
+                    'Rejected': ['#f87171', '#ef4444']
+                };
+
+                const colors = data.labels.map(label => {
+                    const g = ctx.createLinearGradient(0, 0, 400, 0);
+                    const [c1, c2] = gradientMap[label] || ['#94a3b8', '#64748b'];
+                    g.addColorStop(0, c1);
+                    g.addColorStop(1, c2);
+                    return g;
+                });
+
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            label: 'Candidates',
+                            data: data.values,
+                            backgroundColor: colors,
+                            borderRadius: 6,
+                            barPercentage: 0.7
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        indexAxis: 'y',
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                grid: { display: false },
+                                ticks: { stepSize: 1 }
+                            },
+                            y: { grid: { display: false } }
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,192 @@
+{# VIEW SINGLE DRIVE WITH APPLICATIONS #}
+
+{% extends 'base.html' %}
+
+{% block title %}{{ drive.job_title }} - Company{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>📋 {{ drive.job_title }}</h2>
+        <div>
+            <a href="{{ url_for('company_edit_drive', drive_id=drive.id) }}" class="btn btn-warning me-2">
+                ✏️ Edit
+            </a>
+            <a href="{{ url_for('company_drives') }}" class="btn btn-outline-secondary">
+                ← Back to Drives
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            {# Drive Details #}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Drive Information</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <tr>
+                            <th width="30%">Job Title</th>
+                            <td>{{ drive.job_title }}</td>
+                        </tr>
+                        <tr>
+                            <th>Description</th>
+                            <td>{{ drive.job_description or '-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Salary Package</th>
+                            <td>{{ drive.salary_package or '-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Location</th>
+                            <td>{{ drive.location or '-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Required Skills</th>
+                            <td>{{ drive.required_skills or '-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Eligibility</th>
+                            <td>{{ drive.eligibility_criteria or '-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Minimum CGPA</th>
+                            <td>{{ drive.min_cgpa or '-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Deadline</th>
+                            <td>{{ drive.application_deadline.strftime('%d %b %Y') if drive.application_deadline else
+                                '-' }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            {# Applications List #}
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Applications</h5>
+                    <span class="badge bg-primary fs-6">{{ drive.applications|length }}</span>
+                </div>
+                <div class="card-body">
+                    {% if drive.applications %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Roll No</th>
+                                    <th>Branch</th>
+                                    <th>CGPA</th>
+                                    <th>Applied On</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for app in drive.applications %}
+                                <tr>
+                                    <td><strong>{{ app.student.name }}</strong></td>
+                                    <td>{{ app.student.roll_number }}</td>
+                                    <td>{{ app.student.branch or '-' }}</td>
+                                    <td>{{ app.student.cgpa or '-' }}</td>
+                                    <td>{{ app.applied_at.strftime('%d %b %Y') }}</td>
+                                    <td>
+                                        {% if app.status == 'applied' %}
+                                        <span class="badge bg-primary">Applied</span>
+                                        {% elif app.status == 'shortlisted' %}
+                                        <span class="badge bg-info">Shortlisted</span>
+                                        {% elif app.status == 'selected' %}
+                                        <span class="badge bg-success">Selected</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">Rejected</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{{ url_for('company_view_applicant', application_id=app.id) }}"
+                                                class="btn btn-info">View</a>
+                                            {% if app.status == 'applied' %}
+                                            <a href="{{ url_for('company_update_application', application_id=app.id, status='shortlisted') }}"
+                                                class="btn btn-primary">Shortlist</a>
+                                            {% elif app.status == 'shortlisted' %}
+                                            <a href="{{ url_for('company_update_application', application_id=app.id, status='selected') }}"
+                                                class="btn btn-success">Select</a>
+                                            {% endif %}
+                                            {% if app.status != 'rejected' %}
+                                            <a href="{{ url_for('company_update_application', application_id=app.id, status='rejected') }}"
+                                                class="btn btn-danger">Reject</a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">No applications received yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            {# Status Card #}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Status</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Current Status:</strong></p>
+                    {% if drive.status == 'approved' %}
+                    <span class="badge bg-success fs-6">Approved & Live</span>
+                    {% elif drive.status == 'pending' %}
+                    <span class="badge bg-warning text-dark fs-6">Pending Approval</span>
+                    {% else %}
+                    <span class="badge bg-secondary fs-6">Closed</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# Application Stats #}
+            
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Application Stats</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Total
+                            <span class="badge bg-primary">{{ drive.applications|length }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Shortlisted
+                            <span class="badge bg-info">
+                                {{ drive.applications|selectattr('status', 'equalto', 'shortlisted')|list|length }}
+                            </span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Selected
+                            <span class="badge bg-success">
+                                {{ drive.applications|selectattr('status', 'equalto', 'selected')|list|length }}
+                            </span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Rejected
+                            <span class="badge bg-danger">
+                                {{ drive.applications|selectattr('status', 'equalto', 'rejected')|list|length }}
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
